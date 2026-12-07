@@ -19,7 +19,6 @@ Search for `[` and `yourdomain` and `8X`:
 - `hello@yourdomain.ie`: email address (contact section, footer, schema)
 - `+353 8X XXX XXXX` / `tel:+3538XXXXXXXX` / `wa.me/3538XXXXXXXX`: phone and WhatsApp number (wa.me uses international format without `+` or the leading 0)
 - `https://www.yourdomain.ie/` in the schema
-- Headshot: save as `assets/emmet.jpg` and swap the `.photo` placeholder (see the comment in the hero)
 - About: bio and training
 - Fees: concession rate, availability, payment and cancellation policy
 - FAQ: the insurance rebate answer

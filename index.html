@@ -6,7 +6,8 @@
   <title>Emmet Jordan-Kelly | Counsellor &amp; Psychotherapist in Skerries, Co. Dublin</title>
   <meta name="description" content="Humanistic and integrative counselling and psychotherapy for adults in Skerries, Co. Dublin and online. Anxiety, low mood, grief, relationships and trauma. LGBT+ and neurodivergent affirming. Free 15-minute intro call.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="stylesheet" href="styles.css?v=4">
   <meta property="og:title" content="Emmet Jordan-Kelly | Counselling &amp; Psychotherapy, Skerries">
   <meta property="og:description" content="A calm, safe space to talk. In person in Skerries and online.">
   <meta property="og:type" content="website">
@@ -42,7 +43,6 @@
           <li><a href="#about">About</a></li>
           <li><a href="#fees">Fees</a></li>
           <li><a href="#faq">FAQ</a></li>
-          <li><a href="#contact">Contact</a></li>
         </ul>
         <a class="btn btn-small" href="#contact">Book a free call</a>
       </nav>
@@ -68,9 +68,8 @@
             <li>Pre-accredited member, IAHIP</li>
           </ul>
         </div>
-        <!-- Replace this placeholder with: <div class="photo"><img src="assets/emmet.jpg" alt="Emmet Jordan-Kelly, counsellor and psychotherapist"></div> -->
-        <div class="photo" role="img" aria-label="Photo of Emmet coming soon">
-          <div><span class="photo-initial">E</span><span>Photo coming soon</span></div>
+        <div class="photo">
+          <img src="assets/emmet.jpg" width="733" height="1100" alt="Emmet Jordan-Kelly, counsellor and psychotherapist" fetchpriority="high">
         </div>
       </div>
       <svg class="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
@@ -198,44 +197,62 @@
 
     <!-- ===================== FAQ ===================== -->
     <section class="section-foam faq" id="faq">
-      <div class="container narrow">
+      <div class="container">
         <div class="section-head">
           <p class="eyebrow">FAQ</p>
           <h2>Common questions</h2>
           <p class="lead">If your question isn't here, please get in touch.</p>
         </div>
-        <details>
-          <summary>What happens in the free intro call?</summary>
-          <div class="answer"><p>It's a relaxed 15-minute chat by phone or video. You can tell me a little about what's bringing you to therapy (as much or as little as you like), ask any questions, and get a sense of whether we'd work well together. There's no obligation to book.</p></div>
-        </details>
-        <details>
-          <summary>What happens in the first session?</summary>
-          <div class="answer"><p>We'll go through practical things like confidentiality and how we'll work together, and you'll have space to talk about what's going on for you. There's no pressure to share anything before you're ready.</p></div>
-        </details>
-        <details>
-          <summary>What's the difference between counselling and psychotherapy?</summary>
-          <div class="answer"><p>The two overlap a great deal. Counselling is often shorter-term and focused on a particular issue, while psychotherapy may go deeper into longer-standing patterns. I'm trained in both, and we'll work in whatever way suits you.</p></div>
-        </details>
-        <details>
-          <summary>How many sessions will I need?</summary>
-          <div class="answer"><p>It varies. Some people come for six or eight sessions, others for longer. We'll check in regularly about how things are going, and you're always free to stop.</p></div>
-        </details>
-        <details>
-          <summary>Is what I say confidential?</summary>
-          <div class="answer"><p>Yes. What you share stays between us. There are a small number of legal and ethical limits, for example if there is a serious risk of harm to you or someone else, or a child protection concern. I'll explain these clearly at the start. Like all accredited therapists, I discuss my work anonymously in clinical supervision.</p></div>
-        </details>
-        <details>
-          <summary>Do online sessions work as well as in-person ones?</summary>
-          <div class="answer"><p>For many people, yes. Research and experience both suggest online therapy can be just as effective. You'll need a private space where you won't be overheard, and a device with a camera and microphone.</p></div>
-        </details>
-        <details>
-          <summary>I'm neurodivergent. Can sessions be adapted?</summary>
-          <div class="answer"><p>Absolutely. We can adapt things like communication style, session structure, sensory environment, breaks, or having cameras off online. Just let me know what works for you.</p></div>
-        </details>
-        <details>
-          <summary>Can I claim the cost back?</summary>
-          <div class="answer"><p>[Placeholder: confirm whether clients can claim from health insurers. Many Irish insurers only cover fully accredited therapists, so check this before publishing.]</p></div>
-        </details>
+        <div class="faq-layout">
+          <ul class="faq-list">
+            <li><button type="button" class="faq-q" id="faq-q1" aria-controls="faq-a1" aria-expanded="true">What happens in the free intro call?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q2" aria-controls="faq-a2" aria-expanded="false">What happens in the first session?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q3" aria-controls="faq-a3" aria-expanded="false">What's the difference between counselling and psychotherapy?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q4" aria-controls="faq-a4" aria-expanded="false">How many sessions will I need?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q5" aria-controls="faq-a5" aria-expanded="false">Is what I say confidential?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q6" aria-controls="faq-a6" aria-expanded="false">Do online sessions work as well as in-person ones?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q7" aria-controls="faq-a7" aria-expanded="false">I'm neurodivergent. Can sessions be adapted?</button></li>
+            <li><button type="button" class="faq-q" id="faq-q8" aria-controls="faq-a8" aria-expanded="false">Can I claim the cost back?</button></li>
+          </ul>
+          <div class="faq-backdrop" hidden></div>
+          <div class="faq-panel" id="faq-panel">
+            <button type="button" class="faq-close" aria-label="Close answer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1">
+              <h3>What happens in the free intro call?</h3>
+              <p>It's a relaxed 15-minute chat by phone or video. You can tell me a little about what's bringing you to therapy (as much or as little as you like), ask any questions, and get a sense of whether we'd work well together. There's no obligation to book.</p>
+            </div>
+            <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2">
+              <h3>What happens in the first session?</h3>
+              <p>We'll go through practical things like confidentiality and how we'll work together, and you'll have space to talk about what's going on for you. There's no pressure to share anything before you're ready.</p>
+            </div>
+            <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3">
+              <h3>What's the difference between counselling and psychotherapy?</h3>
+              <p>The two overlap a great deal. Counselling is often shorter-term and focused on a particular issue, while psychotherapy may go deeper into longer-standing patterns. I'm trained in both, and we'll work in whatever way suits you.</p>
+            </div>
+            <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4">
+              <h3>How many sessions will I need?</h3>
+              <p>It varies. Some people come for six or eight sessions, others for longer. We'll check in regularly about how things are going, and you're always free to stop.</p>
+            </div>
+            <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5">
+              <h3>Is what I say confidential?</h3>
+              <p>Yes. What you share stays between us. There are a small number of legal and ethical limits, for example if there is a serious risk of harm to you or someone else, or a child protection concern. I'll explain these clearly at the start. Like all accredited therapists, I discuss my work anonymously in clinical supervision.</p>
+            </div>
+            <div class="faq-a" id="faq-a6" role="region" aria-labelledby="faq-q6">
+              <h3>Do online sessions work as well as in-person ones?</h3>
+              <p>For many people, yes. Research and experience both suggest online therapy can be just as effective. You'll need a private space where you won't be overheard, and a device with a camera and microphone.</p>
+            </div>
+            <div class="faq-a" id="faq-a7" role="region" aria-labelledby="faq-q7">
+              <h3>I'm neurodivergent. Can sessions be adapted?</h3>
+              <p>Absolutely. We can adapt things like communication style, session structure, sensory environment, breaks, or having cameras off online. Just let me know what works for you.</p>
+            </div>
+            <div class="faq-a" id="faq-a8" role="region" aria-labelledby="faq-q8">
+              <h3>Can I claim the cost back?</h3>
+              <p>[Placeholder: confirm whether clients can claim from health insurers. Many Irish insurers only cover fully accredited therapists, so check this before publishing.]</p>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -311,6 +328,6 @@
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
