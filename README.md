@@ -10,16 +10,16 @@ python3 -m http.server 8124 --directory emmet-therapy
 
 ## Deploy (Blacknight)
 
-Every push to `main` uploads the site to Blacknight by FTPS, using the GitHub Action in `.github/workflows/deploy-blacknight.yml`. Only changed files are uploaded. The README and repo files are skipped.
+Every push to `main` uploads the site to Blacknight (Plesk hosting) by FTPS with `lftp`, using the GitHub Action in `.github/workflows/deploy-blacknight.yml`. Files are uploaded and overwritten, never deleted from the server. The README and repo files are skipped.
 
 One-time setup, in GitHub under **Settings → Secrets and variables → Actions**:
 
 | Name | Type | Value |
 |---|---|---|
-| `FTP_SERVER` | Secret | FTP host from Blacknight's control panel, e.g. `ftp.yourdomain.ie` |
-| `FTP_USERNAME` | Secret | FTP username |
+| `FTP_SERVER` | Secret | `plesk011.blacknighthosting.com`, the name on the server's TLS certificate (`ftp.seaviewtherapy.com` points to the same server but fails the certificate check) |
+| `FTP_USERNAME` | Secret | Plesk FTP username, a plain name with no `@domain` (Hosting Settings in Plesk) |
 | `FTP_PASSWORD` | Secret | FTP password |
-| `FTP_SERVER_DIR` | Variable (optional) | Web folder on the server. Defaults to `public_html/`. Must end with `/` |
+| `FTP_SERVER_DIR` | Variable (optional) | Web folder on the server. Defaults to `httpdocs/` (Plesk). Must end with `/` |
 
 Until `FTP_SERVER` is set, the workflow skips the upload. To redeploy without a code change, open **Actions → Deploy to Blacknight → Run workflow**.
 
