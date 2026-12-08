@@ -36,3 +36,12 @@ Search for `[` and `yourdomain` and `8X`:
 - Fees: concession rate, availability, payment and cancellation policy
 - FAQ: the insurance rebate answer
 - Contact: reply time and availability
+
+## Search engines
+
+The site is hidden from search engines for now, in two places:
+
+- `<meta name="robots" content="noindex, nofollow, noarchive">` in `index.html` (also covers the GitHub Pages copy)
+- `.htaccess` sends an `X-Robots-Tag: noindex` header for every file on Blacknight, including images
+
+To let search engines find it, delete both. Don't block crawlers with a `robots.txt` `Disallow` instead: crawlers would then never see the noindex, and the address could still appear in results.

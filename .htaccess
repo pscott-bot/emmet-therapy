@@ -1,0 +1,5 @@
+# Keep the whole site (pages, images, files) out of search engines.
+# Remove this block, and the robots meta tag in index.html, when the site should be found.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow, noarchive"
+</IfModule>
