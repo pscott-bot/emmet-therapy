@@ -10,7 +10,20 @@ python3 -m http.server 8124 --directory emmet-therapy
 
 ## Deploy (Blacknight)
 
-Upload `index.html`, `styles.css`, `script.js`, `favicon.svg` and `assets/` into `public_html` with FTP or the cPanel File Manager.
+Every push to `main` uploads the site to Blacknight by FTPS, using the GitHub Action in `.github/workflows/deploy-blacknight.yml`. Only changed files are uploaded. The README and repo files are skipped.
+
+One-time setup, in GitHub under **Settings → Secrets and variables → Actions**:
+
+| Name | Type | Value |
+|---|---|---|
+| `FTP_SERVER` | Secret | FTP host from Blacknight's control panel, e.g. `ftp.yourdomain.ie` |
+| `FTP_USERNAME` | Secret | FTP username |
+| `FTP_PASSWORD` | Secret | FTP password |
+| `FTP_SERVER_DIR` | Variable (optional) | Web folder on the server. Defaults to `public_html/`. Must end with `/` |
+
+Until `FTP_SERVER` is set, the workflow skips the upload. To redeploy without a code change, open **Actions → Deploy to Blacknight → Run workflow**.
+
+When you change `styles.css` or `script.js`, bump the `?v=` number on their links in `index.html` so browsers fetch the new version.
 
 ## Placeholders to replace (all in index.html)
 

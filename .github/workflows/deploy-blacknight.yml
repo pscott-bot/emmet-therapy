@@ -1,0 +1,50 @@
+# Uploads the site to Blacknight hosting by FTPS whenever main is pushed.
+#
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER    e.g. ftp.yourdomain.ie (from Blacknight's control panel)
+#   FTP_USERNAME  your FTP username
+#   FTP_PASSWORD  your FTP password
+# Optional repository variable (same page, Variables tab):
+#   FTP_SERVER_DIR  folder the site lives in on the server; defaults to public_html/
+#
+# Until FTP_SERVER is set, the upload step is skipped so pushes don't fail.
+
+name: Deploy to Blacknight
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-blacknight
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@v7.0.1
+
+      - name: Skip notice
+        if: env.FTP_SERVER == ''
+        run: echo "::notice::FTP_SERVER secret not set yet, so nothing was uploaded to Blacknight."
+
+      - name: Upload to Blacknight
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            README.md
+            assets/.gitkeep
