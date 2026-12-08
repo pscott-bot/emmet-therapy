@@ -11,7 +11,8 @@
 #   FTP_SERVER_DIR  web folder on the server; Plesk uses httpdocs/
 #
 # Until FTP_SERVER is set, the upload step is skipped so pushes don't fail.
-# Files are uploaded and overwritten, never deleted from the server.
+# Files are uploaded and overwritten, never deleted from the server, except that
+# any stray .git folder in the web folder is removed.
 
 name: Deploy to Blacknight
 
@@ -32,6 +33,8 @@ jobs:
     steps:
       - name: Check out the site
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Skip notice
         if: env.FTP_SERVER == ''
@@ -58,10 +61,12 @@ jobs:
           set net:max-retries 3
           set net:reconnect-interval-base 5
           mirror --reverse --verbose --no-perms \
-            --exclude-glob .git* \
-            --exclude-glob .github/ \
-            --exclude-glob README.md \
-            --exclude-glob .gitkeep \
+            --exclude '^\.git/' \
+            --exclude '^\.github/' \
+            --exclude '^\.gitignore$' \
+            --exclude '^README\.md$' \
+            --exclude '(^|/)\.gitkeep$' \
             ./ "$REMOTE_DIR"
+          rm -r -f "$REMOTE_DIR.git"
           bye
           EOF
