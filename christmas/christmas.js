@@ -15,13 +15,18 @@
   document.head.appendChild(hold);
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = me.src.replace(/christmas\.js(\?.*)?$/, 'christmas.css?v=11');
+  css.href = me.src.replace(/christmas\.js(\?.*)?$/, 'christmas.css?v=12');
   var cssReady = new Promise(function (done) { css.onload = css.onerror = done; });
   document.head.appendChild(css);
 
   var wrap = document.createElement('div');
   wrap.innerHTML =
-    '<div class="xmas-overlay" id="xmas-overlay" role="dialog" aria-modal="true" aria-labelledby="xmas-title">' +
+    '<div class="xmas-overlay gated" id="xmas-overlay" role="dialog" aria-modal="true" aria-labelledby="xmas-title">' +
+    '  <button type="button" class="xmas-gate" id="xmas-gate">' +
+    '    <span class="xmas-gift" aria-hidden="true">🎁</span>' +
+    '    <span class="xmas-gate-title">A Christmas surprise for you</span>' +
+    '    <span class="xmas-gate-cta">Tap to open</span>' +
+    '  </button>' +
     '  <button type="button" class="xmas-skip" id="xmas-skip">Skip</button>' +
     '  <button type="button" class="xmas-skip xmas-music" id="xmas-music" aria-pressed="true">♪ Music on</button>' +
     '  <div class="xmas-modal" id="xmas-modal">' +
@@ -93,7 +98,9 @@
       nextBtn.textContent = index === slides.length - 1 ? 'Close' : 'Next';
     }
 
+    var gated = true; // the "tap to open" screen is showing
     function go(to) {
+      if (gated) return;
       if (busy || to === index || to < 0 || to >= slides.length) return;
       busy = true;
       var dir = to > index ? 'next' : 'prev';
@@ -113,13 +120,13 @@
     function open() {
       slides.forEach(function (s) { s.classList.remove('active', 'enter-next', 'enter-prev', 'leave-next', 'leave-prev'); });
       index = 0; busy = false;
-      slides[0].classList.add('active');
+      if (!gated) slides[0].classList.add('active');
       render();
       lastFocus = document.activeElement;
       overlay.classList.add('open');
       document.body.classList.add('xmas-locked');
       window.dispatchEvent(new CustomEvent('xmas-open'));
-      nextBtn.focus({ preventScroll: true });
+      (gated ? gate : nextBtn).focus({ preventScroll: true });
     }
     function close() {
       if (!overlay.classList.contains('open')) return;
@@ -154,6 +161,17 @@
     });
 
     // Opens straight away, as soon as its styles have loaded
+    // The tap on "Tap to open" is what lets the browser play the music,
+    // so the card and Jingle Bells start together.
+    var gate = document.getElementById('xmas-gate');
+    gate.addEventListener('click', function () {
+      gated = false;
+      overlay.classList.remove('gated');
+      slides[0].classList.add('active');
+      window.dispatchEvent(new CustomEvent('xmas-start'));
+      nextBtn.focus({ preventScroll: true });
+    });
+
     cssReady.then(function () { open(); hold.remove(); });
   })();
 
@@ -425,15 +443,20 @@
     // Try to play straight away. Most browsers block sound until the visitor
     // clicks, taps or presses a key, so in that case it starts on the first one.
     function unlock(e) {
-      if (ended || !on || (e && e.target === btn)) return; // the music button handles its own clicks
+      if (!opened || ended || !on || (e && e.target === btn)) return; // the music button handles its own clicks
       ctx.resume().then(begin);
     }
     ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
       window.addEventListener(ev, unlock, { capture: true, passive: true });
     });
-    unlock();
-    // If the browser is holding the sound back, say so on the button
-    setTimeout(function () { if (!started && on) btn.textContent = '♪ Tap for music'; }, 400);
+    // Starts when the "Tap to open" screen is tapped
+    var opened = false;
+    window.addEventListener('xmas-start', function () {
+      opened = true;
+      unlock();
+      // If the browser still holds the sound back, say so on the button
+      setTimeout(function () { if (!started && on) btn.textContent = '♪ Tap for music'; }, 600);
+    });
 
     btn.addEventListener('click', function () {
       if (!started && on) { btn.textContent = '♪ Music on'; unlock(); return; } // first press just starts it
