@@ -12,13 +12,19 @@
 
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center; padding: 1rem;
-  /* Dark night-sea background that fully covers the site while the card is up */
-  background: linear-gradient(180deg, #14364d 0%, #1f5575 55%, #3a86a8 100%);
   opacity: 0; visibility: hidden;
-  /* Closing: background, card and snow all fade out together over 1.2s */
-  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+  /* Closing: stays in place while its parts animate out, then hides after 1.2s */
+  transition: opacity 0s linear 1.2s, visibility 0s linear 1.2s;
 }
 .xmas-overlay.open { opacity: 1; visibility: visible; transition: none; } /* appears instantly */
+
+/* Dark night-sea background that fully covers the site while the card is up.
+   It's a separate layer so it can fade on its own while the card flies away. */
+.xmas-overlay::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, #14364d 0%, #1f5575 55%, #3a86a8 100%);
+}
+.xmas-overlay:not(.open)::before { opacity: 0; transition: opacity 1.2s ease; }
 /* Stop the phone treating a rub on the snow as a scroll or zoom */
 .xmas-overlay { touch-action: none; }
 
@@ -31,6 +37,7 @@
   padding: .6rem 1.1rem; cursor: pointer;
   transition: background .2s;
 }
+.xmas-overlay:not(.open) .xmas-skip { opacity: 0; transition: opacity .4s ease; }
 .xmas-skip:hover { background: rgba(255, 255, 255, .18); }
 .xmas-skip:focus-visible { outline: 3px solid #e9c46a; outline-offset: 3px; }
 body.xmas-locked { overflow: hidden; }
@@ -50,8 +57,12 @@ body.xmas-locked { overflow: hidden; }
   font-family: var(--sans, system-ui, sans-serif);
 }
 .xmas-overlay.open .xmas-modal { transform: none; opacity: 1; transition: none; }
-/* On close the card fades with the background rather than dropping away */
-.xmas-overlay:not(.open) .xmas-modal { transform: scale(.98); transition: transform 1.2s ease, opacity 1.2s ease; }
+/* On close the card shrinks and flies up into the address bar, fading as it goes */
+.xmas-overlay:not(.open) .xmas-modal {
+  transform: translateY(calc(-50vh - 30px)) scale(.06);
+  opacity: 0;
+  transition: transform .9s cubic-bezier(.45, 0, .6, 1), opacity .35s ease .55s;
+}
 
 .xmas-close {
   position: absolute; top: 12px; right: 14px; z-index: 3;
@@ -129,5 +140,6 @@ body.xmas-locked { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .xmas-slide.enter-next, .xmas-slide.enter-prev, .xmas-slide.leave-next, .xmas-slide.leave-prev { animation-duration: .01s; }
   .xmas-heart { animation: none; }
+  .xmas-overlay:not(.open) .xmas-modal { transform: none; transition: opacity .8s ease; }
   .xmas-slide.active .xmas-ch { animation-duration: .01s; animation-delay: 0s; }
 }

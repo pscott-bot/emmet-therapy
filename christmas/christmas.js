@@ -15,7 +15,7 @@
   document.head.appendChild(hold);
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = me.src.replace(/christmas\.js(\?.*)?$/, 'christmas.css?v=5');
+  css.href = me.src.replace(/christmas\.js(\?.*)?$/, 'christmas.css?v=7');
   var cssReady = new Promise(function (done) { css.onload = css.onerror = done; });
   document.head.appendChild(css);
 
