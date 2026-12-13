@@ -1,0 +1,133 @@
+/* Christmas message add-on. Loaded by christmas.js only when the page is opened
+   with ?christmas in the address. Everything is scoped under .xmas-* so it can't
+   affect the rest of the site. To remove: delete this folder and the
+   christmas.js <script> line in index.html. */
+
+.xmas-overlay {
+  --x-navy: #0f2a3d;
+  --x-sea: #2f6f8f;
+  --x-berry: #b3263e;
+  --x-gold: #e9c46a;
+  --x-card: #fffdf8;
+
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center; padding: 1rem;
+  /* Dark night-sea background that fully covers the site while the card is up */
+  background: linear-gradient(180deg, #14364d 0%, #1f5575 55%, #3a86a8 100%);
+  opacity: 0; visibility: hidden;
+  /* Closing: background, card and snow all fade out together over 1.2s */
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+.xmas-overlay.open { opacity: 1; visibility: visible; transition: none; } /* appears instantly */
+/* Stop the phone treating a rub on the snow as a scroll or zoom */
+.xmas-overlay { touch-action: none; }
+
+/* Skip: top left of the screen, closes everything */
+.xmas-skip {
+  position: fixed; top: 16px; left: 16px; z-index: 2;
+  font: 600 .95rem/1 var(--sans, system-ui, sans-serif);
+  color: #fff; background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .55); border-radius: 999px;
+  padding: .6rem 1.1rem; cursor: pointer;
+  transition: background .2s;
+}
+.xmas-skip:hover { background: rgba(255, 255, 255, .18); }
+.xmas-skip:focus-visible { outline: 3px solid #e9c46a; outline-offset: 3px; }
+body.xmas-locked { overflow: hidden; }
+
+.xmas-modal {
+  position: relative;
+  width: min(520px, 100%);
+  height: min(420px, 82vh);
+  background: var(--x-card);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+  overflow: hidden;
+  transform: translateY(24px) scale(.94);
+  opacity: 0;
+  transition: transform .6s cubic-bezier(.2, .9, .25, 1.1), opacity .5s ease;
+  display: flex; flex-direction: column;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+.xmas-overlay.open .xmas-modal { transform: none; opacity: 1; transition: none; }
+/* On close the card fades with the background rather than dropping away */
+.xmas-overlay:not(.open) .xmas-modal { transform: scale(.98); transition: transform 1.2s ease, opacity 1.2s ease; }
+
+.xmas-close {
+  position: absolute; top: 12px; right: 14px; z-index: 3;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 0; background: rgba(15, 42, 61, .07); color: var(--x-navy);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.xmas-close:hover { background: rgba(15, 42, 61, .14); }
+
+/* Slides */
+.xmas-slides { position: relative; flex: 1; }
+.xmas-slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 2.5rem 2.25rem 1rem;
+  opacity: 0; pointer-events: none;
+  transform: translateX(60px);
+}
+.xmas-slide.active { opacity: 1; pointer-events: auto; transform: none; }
+.xmas-slide.enter-next { animation: xmasInNext .7s cubic-bezier(.2, .8, .2, 1) both; }
+.xmas-slide.enter-prev { animation: xmasInPrev .7s cubic-bezier(.2, .8, .2, 1) both; }
+.xmas-slide.leave-next { animation: xmasOutNext .5s ease both; }
+.xmas-slide.leave-prev { animation: xmasOutPrev .5s ease both; }
+@keyframes xmasInNext  { from { opacity: 0; transform: translateX(70px) scale(.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes xmasInPrev  { from { opacity: 0; transform: translateX(-70px) scale(.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes xmasOutNext { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-70px) scale(.97); } }
+@keyframes xmasOutPrev { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(70px) scale(.97); } }
+
+.xmas-slide h2 {
+  font-family: var(--serif, Georgia, serif); font-weight: 600;
+  font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.15;
+  margin: 0; color: var(--x-berry);
+}
+.xmas-slide p {
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(1.25rem, 4vw, 1.6rem); line-height: 1.4;
+  margin: 0; color: var(--x-navy);
+}
+.xmas-url {
+  display: inline-block; margin-top: .75rem;
+  font-family: var(--sans, system-ui, sans-serif); font-weight: 600; font-size: 1.1rem;
+  color: var(--x-sea); text-decoration: none; border-bottom: 2px solid var(--x-gold);
+}
+.xmas-ch { display: inline-block; opacity: 0; }
+.xmas-word { display: inline-block; white-space: nowrap; }
+.xmas-slide.active .xmas-ch { animation: xmasLetterIn .7s ease forwards; animation-delay: calc(.45s + var(--i) * 45ms); }
+@keyframes xmasLetterIn { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.xmas-heart { display: inline-block; animation: xmasBeat 1.3s ease-in-out infinite; }
+@keyframes xmasBeat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.25); } 40% { transform: scale(1); } 60% { transform: scale(1.15); } }
+
+/* Footer: steps + buttons */
+.xmas-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .9rem 1.4rem 1.3rem;
+}
+.xmas-dots { display: flex; gap: 8px; }
+.xmas-dot {
+  width: 9px; height: 9px; border-radius: 99px; border: 0; padding: 0; cursor: pointer;
+  background: rgba(15, 42, 61, .18); transition: width .35s ease, background .35s ease;
+}
+.xmas-dot.on { width: 26px; background: var(--x-berry); }
+.xmas-nav { display: flex; gap: .5rem; }
+.xmas-nav button {
+  font: inherit; font-weight: 600; border-radius: 999px; padding: .6rem 1.2rem; cursor: pointer;
+  border: 1px solid rgba(15, 42, 61, .2); background: transparent; color: var(--x-navy);
+}
+.xmas-nav .xmas-primary { background: var(--x-berry); border-color: var(--x-berry); color: #fff; }
+.xmas-nav .xmas-primary:hover { filter: brightness(1.08); }
+.xmas-nav button[hidden] { display: none; }
+
+/* Snow canvas sits above everything, never blocks clicks, and fades out after the message closes */
+.xmas-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 110; pointer-events: none; transition: opacity 1.2s ease; }
+.xmas-snow.fading { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-slide.enter-next, .xmas-slide.enter-prev, .xmas-slide.leave-next, .xmas-slide.leave-prev { animation-duration: .01s; }
+  .xmas-heart { animation: none; }
+  .xmas-slide.active .xmas-ch { animation-duration: .01s; animation-delay: 0s; }
+}

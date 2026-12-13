@@ -45,3 +45,13 @@ The site is hidden from search engines for now, in two places:
 - `.htaccess` sends an `X-Robots-Tag: noindex` header for every file on Blacknight, including images
 
 To let search engines find it, delete both. Don't block crawlers with a `robots.txt` `Disallow` instead: crawlers would then never see the noindex, and the address could still appear in results.
+
+## Christmas message (temporary)
+
+A four-step Christmas card with falling snow, in `christmas/`. It only appears at **https://seaviewtherapy.com/?christmas**. Normal visitors never see it or download it.
+
+To remove it:
+
+1. Delete the `christmas/` folder.
+2. In `index.html`, delete the `<script src="christmas/christmas.js?v=8"></script>` line and the comment above it.
+3. Commit and push. The deploy uploads but never deletes, so also delete `httpdocs/christmas/` on Blacknight with Plesk's File Manager. Once the script line is gone, those files are never loaded anyway.
