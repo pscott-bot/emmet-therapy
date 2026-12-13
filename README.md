@@ -53,5 +53,5 @@ A four-step Christmas card with falling snow, in `christmas/`. It only appears a
 To remove it:
 
 1. Delete the `christmas/` folder.
-2. In `index.html`, delete the `<script src="christmas/christmas.js?v=10"></script>` line and the comment above it.
+2. In `index.html`, delete the `<script src="christmas/christmas.js?v=13"></script>` line and the comment above it.
 3. Commit and push. The deploy uploads but never deletes, so also delete `httpdocs/christmas/` on Blacknight with Plesk's File Manager. Once the script line is gone, those files are never loaded anyway.

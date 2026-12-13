@@ -103,9 +103,10 @@ body.xmas-locked { overflow: hidden; }
 }
 .xmas-url {
   display: inline-block; margin-top: .75rem;
-  font-family: var(--sans, system-ui, sans-serif); font-weight: 600; font-size: 1.1rem;
-  color: var(--x-sea); text-decoration: none; border-bottom: 2px solid var(--x-gold);
+  font-family: var(--sans, system-ui, sans-serif); font-weight: 700; font-size: clamp(1.5rem, 5.5vw, 2rem);
+  color: var(--x-berry); text-decoration: none;
 }
+.xmas-url { white-space: nowrap; }
 .xmas-ch { display: inline-block; opacity: 0; }
 .xmas-word { display: inline-block; white-space: nowrap; }
 .xmas-slide.active .xmas-ch { animation: xmasLetterIn .7s ease forwards; animation-delay: calc(.45s + var(--i) * 45ms); }
