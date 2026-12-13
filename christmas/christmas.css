@@ -37,6 +37,9 @@
   padding: .6rem 1.1rem; cursor: pointer;
   transition: background .2s;
 }
+/* Music on/off: same style as Skip, top right of the screen */
+.xmas-music { left: auto; right: 16px; }
+.xmas-music[aria-pressed="false"] { opacity: .7; }
 .xmas-overlay:not(.open) .xmas-skip { opacity: 0; transition: opacity .4s ease; }
 .xmas-skip:hover { background: rgba(255, 255, 255, .18); }
 .xmas-skip:focus-visible { outline: 3px solid #e9c46a; outline-offset: 3px; }

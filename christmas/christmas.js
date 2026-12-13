@@ -15,7 +15,7 @@
   document.head.appendChild(hold);
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = me.src.replace(/christmas\.js(\?.*)?$/, 'christmas.css?v=10');
+  css.href = me.src.replace(/christmas\.js(\?.*)?$/, 'christmas.css?v=11');
   var cssReady = new Promise(function (done) { css.onload = css.onerror = done; });
   document.head.appendChild(css);
 
@@ -23,6 +23,7 @@
   wrap.innerHTML =
     '<div class="xmas-overlay" id="xmas-overlay" role="dialog" aria-modal="true" aria-labelledby="xmas-title">' +
     '  <button type="button" class="xmas-skip" id="xmas-skip">Skip</button>' +
+    '  <button type="button" class="xmas-skip xmas-music" id="xmas-music" aria-pressed="true">♪ Music on</button>' +
     '  <div class="xmas-modal" id="xmas-modal">' +
     '    <button type="button" class="xmas-close" id="xmas-close" aria-label="Close">×</button>' +
     '    <div class="xmas-slides">' +
@@ -333,5 +334,123 @@
 
     resize();
     requestAnimationFrame(frame);
+  })();
+  /* ================= Music: Jingle Bells on a music box ================= */
+  // Jingle Bells (James Lord Pierpont, 1857) is public domain. It's played by the
+  // browser with the Web Audio API, so there's no audio file to download.
+  (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var btn = document.getElementById('xmas-music');
+    if (!AC) { btn.remove(); return; }
+
+    var BEAT = 0.3; // seconds per beat
+    // Notes as [MIDI note, beats]. Chorus, twice.
+    var E = 76, F = 77, G = 79, C = 72, D = 74, G5 = 79;
+    var tune = [
+      [E,1],[E,1],[E,2], [E,1],[E,1],[E,2], [E,1],[G,1],[C,1.5],[D,.5], [E,4],
+      [F,1],[F,1],[F,1.5],[F,.5], [F,1],[E,1],[E,1],[E,.5],[E,.5], [E,1],[D,1],[D,1],[E,1], [D,2],[G5,2],
+      [E,1],[E,1],[E,2], [E,1],[E,1],[E,2], [E,1],[G,1],[C,1.5],[D,.5], [E,4],
+      [F,1],[F,1],[F,1.5],[F,.5], [F,1],[E,1],[E,1],[E,.5],[E,.5], [G,1],[G,1],[F,1],[D,1], [C,4]
+    ];
+    // One bass root per bar (4 beats), played on beats 1 and 3
+    var bass = [48,48,48,48, 53,48,50,43, 48,48,48,48, 53,48,43,48];
+    var BARS = bass.length, LOOP = BARS * 4 + 2; // 2 beats' rest before it repeats
+
+    var ctx = new AC();
+    var master = ctx.createGain();
+    master.gain.value = 0.32;
+    master.connect(ctx.destination);
+    var on = true, started = false, ended = false, startAt = 0, loopN = 0, timer = null;
+
+    function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+    // A music-box pluck: a bright tine (sine + soft overtone) that rings and fades
+    function pluck(m, t, vol, len) {
+      [[1, 1], [3, .18], [4.2, .06]].forEach(function (p) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = hz(m) * p[0];
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(vol * p[1], t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len / (p[0] > 1 ? 2.5 : 1));
+        o.connect(g); g.connect(master);
+        o.start(t); o.stop(t + len + 0.05);
+      });
+    }
+
+    // A tiny sleigh-bell shimmer: a burst of high, filtered noise
+    var noise = (function () {
+      var b = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    })();
+    function jingle(t, vol) {
+      var src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noise; f.type = 'highpass'; f.frequency.value = 7000;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t); src.stop(t + 0.15);
+    }
+
+    // Schedule one pass of the tune starting at time t0
+    function schedulePass(t0) {
+      var t = t0;
+      tune.forEach(function (n) { pluck(n[0], t, 0.22, 1.6); t += n[1] * BEAT; });
+      bass.forEach(function (r, bar) {
+        var b = t0 + bar * 4 * BEAT;
+        pluck(r, b, 0.12, 1.2);
+        pluck(r + 7, b + 2 * BEAT, 0.09, 1.0);
+      });
+      for (var k = 0; k < BARS * 2; k++) jingle(t0 + (k * 2 + 1) * BEAT, 0.05);
+    }
+
+    // Keep one pass queued ahead, so it loops for as long as the card is open
+    function tick() {
+      while (startAt + loopN * LOOP * BEAT < ctx.currentTime + 1) {
+        schedulePass(startAt + loopN * LOOP * BEAT);
+        loopN++;
+      }
+    }
+
+    function begin() {
+      if (started || ended || !on || ctx.state !== 'running') return;
+      started = true;
+      btn.textContent = '♪ Music on';
+      startAt = ctx.currentTime + 0.1;
+      tick();
+      timer = setInterval(tick, 500);
+    }
+
+    // Try to play straight away. Most browsers block sound until the visitor
+    // clicks, taps or presses a key, so in that case it starts on the first one.
+    function unlock(e) {
+      if (ended || !on || (e && e.target === btn)) return; // the music button handles its own clicks
+      ctx.resume().then(begin);
+    }
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+      window.addEventListener(ev, unlock, { capture: true, passive: true });
+    });
+    unlock();
+    // If the browser is holding the sound back, say so on the button
+    setTimeout(function () { if (!started && on) btn.textContent = '♪ Tap for music'; }, 400);
+
+    btn.addEventListener('click', function () {
+      if (!started && on) { btn.textContent = '♪ Music on'; unlock(); return; } // first press just starts it
+      on = !on;
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? '♪ Music on' : '♪ Music off';
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(on ? 0.32 : 0, ctx.currentTime, 0.08);
+      if (on) unlock();
+    });
+
+    // When the card closes, the music fades out with everything else
+    window.addEventListener('xmas-close', function () {
+      ended = true;
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.35);
+      setTimeout(function () { clearInterval(timer); ctx.close(); }, 1600);
+    });
   })();
 })();
